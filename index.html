@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Task Board</title>
+</head>
+<body>
+
+  <header>
+    <h1>My Task Board</h1>
+    <span id="taskCounter">0 Tasks</span>
+
+    <select id="priorityFilter">
+      <option value="all">All</option>
+      <option value="High">High</option>
+      <option value="Medium">Medium</option>
+      <option value="Low">Low</option>
+    </select>
+  </header>
+
+  <main>
+    <section id="todo">
+      <h2>To Do</h2>
+      <button class="add-task-btn" data-column="todo">Add Task</button>
+      <ul id="todoList"></ul>
+    </section>
+
+    <section id="inprogress">
+      <h2>In Progress</h2>
+      <button class="add-task-btn" data-column="inprogress">Add Task</button>
+      <ul id="inprogressList"></ul>
+    </section>
+
+    <section id="done">
+      <h2>Done</h2>
+      <button class="add-task-btn" data-column="done">Add Task</button>
+      <ul id="doneList"></ul>
+    </section>
+  </main>
+
+  <div id="taskModal" class="hidden">
+    <h3>Add Task</h3>
+
+    <input type="text" id="taskTitle" placeholder="Title">
+
+    <textarea id="taskDescription" placeholder="Description"></textarea>
+
+    <select id="taskPriority">
+      <option value="High">High</option>
+      <option value="Medium">Medium</option>
+      <option value="Low">Low</option>
+    </select>
+
+    <input type="date" id="taskDueDate">
+
+    <button id="saveTaskBtn">Save</button>
+    <button id="cancelTaskBtn">Cancel</button>
+  </div>
+
+</body>
+</html>
