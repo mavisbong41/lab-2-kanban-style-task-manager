@@ -21,10 +21,12 @@ const todoList = document.getElementById('todoList');
 const inprogressList = document.getElementById('inprogressList');
 const doneList = document.getElementById('doneList');
 
+// Update the task counter shown in the header
 function updateTaskCounter() {
   taskCounter.textContent = String(tasks.length) + ' Tasks';
 }
 
+// Show and hide the modal
 function openModal() {
   taskModal.classList.remove('hidden');
 }
@@ -34,6 +36,7 @@ function closeModal() {
   clearModalFields();
 }
 
+// Reset modal fields after save/cancel
 function clearModalFields() {
   taskTitleInput.value = '';
   taskDescriptionInput.value = '';
@@ -42,6 +45,7 @@ function clearModalFields() {
   currentEditTaskId = null;
 }
 
+// Filter cards by selected priority
 function applyPriorityFilter() {
   const selectedPriority = priorityFilter.value;
   const allCards = document.querySelectorAll('.task-card');
@@ -53,6 +57,7 @@ function applyPriorityFilter() {
   });
 }
 
+// Build one task card using DOM methods only
 function createTaskCard(taskObj) {
   const li = document.createElement('li');
   li.classList.add('task-card');
@@ -110,6 +115,7 @@ function createTaskCard(taskObj) {
   li.appendChild(dueDate);
   li.appendChild(buttonContainer);
 
+  // Double-click title to rename task inline
   title.addEventListener('dblclick', function () {
     enableInlineEdit(taskObj.id);
   });
@@ -117,6 +123,7 @@ function createTaskCard(taskObj) {
   return li;
 }
 
+// Add a task card into the correct column
 function addTask(columnId, taskObj) {
   const targetList = document.getElementById(columnId + 'List');
   const taskCard = createTaskCard(taskObj);
@@ -126,6 +133,7 @@ function addTask(columnId, taskObj) {
   applyPriorityFilter();
 }
 
+// Delete task with fade-out animation first
 function deleteTask(taskId) {
   const taskCard = document.querySelector('.task-card[data-id="' + String(taskId) + '"]');
 
@@ -154,6 +162,7 @@ function deleteTask(taskId) {
   }, 300);
 }
 
+// Open modal and preload task data for editing
 function editTask(taskId) {
   const task = tasks.find(function (item) {
     return item.id === taskId;
@@ -174,6 +183,7 @@ function editTask(taskId) {
   openModal();
 }
 
+// Update task data and refresh the matching card
 function updateTask(taskId, updatedData) {
   const taskIndex = tasks.findIndex(function (task) {
     return task.id === taskId;
@@ -205,6 +215,7 @@ function updateTask(taskId, updatedData) {
   applyPriorityFilter();
 }
 
+// Replace task title with input field for inline editing
 function enableInlineEdit(taskId) {
   const task = tasks.find(function (item) {
     return item.id === taskId;
@@ -263,6 +274,7 @@ function enableInlineEdit(taskId) {
   });
 }
 
+// Save either a new task or an edited task
 function handleSaveTask() {
   const titleValue = taskTitleInput.value.trim();
   const descriptionValue = taskDescriptionInput.value.trim();
@@ -299,6 +311,7 @@ function handleSaveTask() {
   closeModal();
 }
 
+// Event delegation: one click listener handles Edit and Delete
 function handleTaskListClick(event) {
   const action = event.target.getAttribute('data-action');
   const idStr = event.target.getAttribute('data-id');
@@ -318,6 +331,7 @@ function handleTaskListClick(event) {
   }
 }
 
+// Remove all tasks from Done column one by one
 function clearDoneTasks() {
   const doneTasks = tasks.filter(function (task) {
     return task.column === 'done';
