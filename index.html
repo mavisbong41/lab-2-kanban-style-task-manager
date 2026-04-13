@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>My Task Board</title>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
@@ -34,7 +35,8 @@
 
     <section id="done">
       <h2>Done</h2>
-      <button class="add-task-btn" data-column="done">Add Task</button>
+      <button id="clearDoneBtn" type="button">Clear All</button>
+      <button class="add-task-btn" data-column="done" type="button">Add Task</button>
       <ul id="doneList"></ul>
     </section>
   </main>
@@ -43,7 +45,6 @@
     <h3>Add Task</h3>
 
     <input type="text" id="taskTitle" placeholder="Title">
-
     <textarea id="taskDescription" placeholder="Description"></textarea>
 
     <select id="taskPriority">
@@ -58,5 +59,6 @@
     <button id="cancelTaskBtn">Cancel</button>
   </div>
 
+  <script src="taskmanager.js"></script>
 </body>
 </html>

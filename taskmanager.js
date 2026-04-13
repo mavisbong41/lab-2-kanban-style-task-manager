@@ -5,6 +5,7 @@ let currentColumnId = 'todo';
 
 const taskCounter = document.getElementById('taskCounter');
 const taskModal = document.getElementById('taskModal');
+const priorityFilter = document.getElementById('priorityFilter');
 
 const taskTitleInput = document.getElementById('taskTitle');
 const taskDescriptionInput = document.getElementById('taskDescription');
@@ -14,6 +15,11 @@ const taskDueDateInput = document.getElementById('taskDueDate');
 const saveTaskBtn = document.getElementById('saveTaskBtn');
 const cancelTaskBtn = document.getElementById('cancelTaskBtn');
 const addTaskButtons = document.querySelectorAll('.add-task-btn');
+const clearDoneBtn = document.getElementById('clearDoneBtn');
+
+const todoList = document.getElementById('todoList');
+const inprogressList = document.getElementById('inprogressList');
+const doneList = document.getElementById('doneList');
 
 function updateTaskCounter() {
   taskCounter.textContent = String(tasks.length) + ' Tasks';
@@ -36,10 +42,22 @@ function clearModalFields() {
   currentEditTaskId = null;
 }
 
+function applyPriorityFilter() {
+  const selectedPriority = priorityFilter.value;
+  const allCards = document.querySelectorAll('.task-card');
+
+  allCards.forEach(function (card) {
+    const cardPriority = card.getAttribute('data-priority');
+    const shouldHide = selectedPriority !== 'all' && cardPriority !== selectedPriority;
+    card.classList.toggle('is-hidden', shouldHide);
+  });
+}
+
 function createTaskCard(taskObj) {
   const li = document.createElement('li');
   li.classList.add('task-card');
   li.setAttribute('data-id', String(taskObj.id));
+  li.setAttribute('data-priority', taskObj.priority);
 
   const title = document.createElement('h3');
   title.classList.add('task-title');
@@ -72,22 +90,16 @@ function createTaskCard(taskObj) {
   const editButton = document.createElement('button');
   editButton.classList.add('edit-btn');
   editButton.setAttribute('type', 'button');
+  editButton.setAttribute('data-action', 'edit');
   editButton.setAttribute('data-id', String(taskObj.id));
   editButton.textContent = 'Edit';
 
   const deleteButton = document.createElement('button');
   deleteButton.classList.add('delete-btn');
   deleteButton.setAttribute('type', 'button');
+  deleteButton.setAttribute('data-action', 'delete');
   deleteButton.setAttribute('data-id', String(taskObj.id));
   deleteButton.textContent = 'Delete';
-
-  editButton.addEventListener('click', function () {
-    editTask(taskObj.id);
-  });
-
-  deleteButton.addEventListener('click', function () {
-    deleteTask(taskObj.id);
-  });
 
   buttonContainer.appendChild(editButton);
   buttonContainer.appendChild(deleteButton);
@@ -98,6 +110,10 @@ function createTaskCard(taskObj) {
   li.appendChild(dueDate);
   li.appendChild(buttonContainer);
 
+  title.addEventListener('dblclick', function () {
+    enableInlineEdit(taskObj.id);
+  });
+
   return li;
 }
 
@@ -107,17 +123,10 @@ function addTask(columnId, taskObj) {
 
   targetList.appendChild(taskCard);
   updateTaskCounter();
+  applyPriorityFilter();
 }
 
 function deleteTask(taskId) {
-  const taskIndex = tasks.findIndex(function (task) {
-    return task.id === taskId;
-  });
-
-  if (taskIndex === -1) {
-    return;
-  }
-
   const taskCard = document.querySelector('.task-card[data-id="' + String(taskId) + '"]');
 
   if (!taskCard) {
@@ -126,19 +135,23 @@ function deleteTask(taskId) {
 
   taskCard.classList.add('fade-out');
 
-  taskCard.addEventListener('animationend', function () {
-    taskCard.remove();
-  }, { once: true });
-
   setTimeout(function () {
     const existingCard = document.querySelector('.task-card[data-id="' + String(taskId) + '"]');
+
     if (existingCard) {
       existingCard.remove();
     }
-  }, 400);
 
-  tasks.splice(taskIndex, 1);
-  updateTaskCounter();
+    const taskIndex = tasks.findIndex(function (task) {
+      return task.id === taskId;
+    });
+
+    if (taskIndex !== -1) {
+      tasks.splice(taskIndex, 1);
+    }
+
+    updateTaskCounter();
+  }, 300);
 }
 
 function editTask(taskId) {
@@ -183,13 +196,71 @@ function updateTask(taskId, updatedData) {
   }
 
   const newCard = createTaskCard(tasks[taskIndex]);
-  const oldParent = oldCard.parentElement;
   const newParent = document.getElementById(updatedData.column + 'List');
 
   oldCard.remove();
   newParent.appendChild(newCard);
 
   updateTaskCounter();
+  applyPriorityFilter();
+}
+
+function enableInlineEdit(taskId) {
+  const task = tasks.find(function (item) {
+    return item.id === taskId;
+  });
+
+  if (!task) {
+    return;
+  }
+
+  const card = document.querySelector('.task-card[data-id="' + String(taskId) + '"]');
+
+  if (!card) {
+    return;
+  }
+
+  const titleElement = card.querySelector('.task-title');
+
+  if (!titleElement) {
+    return;
+  }
+
+  const input = document.createElement('input');
+  input.setAttribute('type', 'text');
+  input.classList.add('inline-edit-input');
+  input.value = task.title;
+
+  card.replaceChild(input, titleElement);
+  input.focus();
+
+  function commitInlineEdit() {
+    const newTitle = input.value.trim();
+
+    if (newTitle !== '') {
+      task.title = newTitle;
+    }
+
+    const newTitleElement = document.createElement('h3');
+    newTitleElement.classList.add('task-title');
+    newTitleElement.textContent = task.title;
+
+    newTitleElement.addEventListener('dblclick', function () {
+      enableInlineEdit(taskId);
+    });
+
+    card.replaceChild(newTitleElement, input);
+  }
+
+  input.addEventListener('keydown', function (event) {
+    if (event.key === 'Enter') {
+      commitInlineEdit();
+    }
+  });
+
+  input.addEventListener('blur', function () {
+    commitInlineEdit();
+  });
 }
 
 function handleSaveTask() {
@@ -228,6 +299,37 @@ function handleSaveTask() {
   closeModal();
 }
 
+function handleTaskListClick(event) {
+  const action = event.target.getAttribute('data-action');
+  const idStr = event.target.getAttribute('data-id');
+
+  if (!action || !idStr) {
+    return;
+  }
+
+  const taskId = parseInt(idStr, 10);
+
+  if (action === 'delete') {
+    deleteTask(taskId);
+  }
+
+  if (action === 'edit') {
+    editTask(taskId);
+  }
+}
+
+function clearDoneTasks() {
+  const doneTasks = tasks.filter(function (task) {
+    return task.column === 'done';
+  });
+
+  doneTasks.forEach(function (task, index) {
+    setTimeout(function () {
+      deleteTask(task.id);
+    }, index * 100);
+  });
+}
+
 addTaskButtons.forEach(function (button) {
   button.addEventListener('click', function () {
     currentColumnId = button.getAttribute('data-column');
@@ -237,9 +339,16 @@ addTaskButtons.forEach(function (button) {
 });
 
 saveTaskBtn.addEventListener('click', handleSaveTask);
+cancelTaskBtn.addEventListener('click', closeModal);
 
-cancelTaskBtn.addEventListener('click', function () {
-  closeModal();
-});
+priorityFilter.addEventListener('change', applyPriorityFilter);
+
+todoList.addEventListener('click', handleTaskListClick);
+inprogressList.addEventListener('click', handleTaskListClick);
+doneList.addEventListener('click', handleTaskListClick);
+
+if (clearDoneBtn) {
+  clearDoneBtn.addEventListener('click', clearDoneTasks);
+}
 
 updateTaskCounter();
